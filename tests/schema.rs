@@ -3,6 +3,7 @@
 
 mod support;
 
+use rustpackx_migration::schema::Dialect;
 use rustpackx_migration::{Error, Result, Schema};
 use support::{Kind, TestDb};
 use time::macros::datetime;
@@ -14,6 +15,7 @@ on_every_database!(
     alter_reuses_a_column_name,
     an_invalid_definition_changes_nothing,
     default_values,
+    dialect,
     has_table_and_has_column,
     names_with_quotes,
     raw_exec_runs_several_statements,
@@ -28,6 +30,15 @@ fn invalid_schema(result: Result<()>) -> String {
         Err(Error::InvalidSchema(message)) => message,
         other => panic!("expected an invalid schema, got {other:?}"),
     }
+}
+
+async fn dialect(db: &mut TestDb) {
+    let expected = match db.kind() {
+        Kind::Postgres => Dialect::Postgres,
+        Kind::MySql => Dialect::MySql,
+        Kind::Sqlite => Dialect::Sqlite,
+    };
+    assert_eq!(db.schema().dialect(), expected);
 }
 
 async fn has_table_and_has_column(db: &mut TestDb) {

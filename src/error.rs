@@ -1,7 +1,8 @@
 use std::fmt;
+use std::path::PathBuf;
 use std::time::Duration;
 
-use crate::Direction;
+use crate::{Direction, duration};
 
 /// What can go wrong.
 #[derive(Debug, thiserror::Error)]
@@ -13,7 +14,7 @@ pub enum Error {
     InvalidSchema(String),
 
     /// The database refused a statement, or the connection to it failed.
-    #[error(transparent)]
+    #[error("{}", describe(.0))]
     Database(#[from] sqlx::Error),
 
     /// A migration failed.
@@ -31,7 +32,7 @@ pub enum Error {
     },
 
     /// The transaction of a migration could not be saved, so nothing of it was.
-    #[error("migration {migration:?}: commit: transaction failed: {source}")]
+    #[error("migration {migration:?}: commit: transaction failed: {}", describe(.source))]
     TransactionFailed {
         /// The name of the migration.
         migration: String,
@@ -55,7 +56,7 @@ pub enum Error {
     MigrationNotFound(String),
 
     /// The table that remembers which migrations ran cannot be used.
-    #[error("{action}: migration tracking table error: {source}")]
+    #[error("{action}: migration tracking table error: {}", describe(.source))]
     TrackingTable {
         /// What was tried.
         action: String,
@@ -71,7 +72,7 @@ pub enum Error {
     TrackingTableMissing(String),
 
     /// [`Migrator::fresh`](crate::Migrator::fresh) could not drop everything.
-    #[error("drop all tables: {sql}: {source}")]
+    #[error("drop all tables: {sql}: {}", describe(.source))]
     DropAllTables {
         /// The statement that failed.
         sql: String,
@@ -81,8 +82,8 @@ pub enum Error {
 
     /// Another process had the migration lock for too long.
     #[error(
-        "could not acquire migration lock within {timeout:?} (lock {key:?} is held by another \
-         process)"
+        "could not acquire migration lock within {} (lock {key:?} is held by another process)",
+        duration::show(*.timeout)
     )]
     LockTimeout {
         /// The name of the lock.
@@ -92,7 +93,7 @@ pub enum Error {
     },
 
     /// The migration lock could not be taken or released.
-    #[error("migration lock: {action} {key:?}: {source}")]
+    #[error("migration lock: {action} {key:?}: {}", describe(.source))]
     Lock {
         /// What was tried.
         action: &'static str,
@@ -110,6 +111,117 @@ pub enum Error {
     )]
     PoolTooSmall,
 
+    /// The name of a seeder is empty.
+    #[error("seeder name {0:?}: invalid seeder name")]
+    InvalidSeederName(String),
+
+    /// Two seeders have the same name.
+    #[error("seeder name {0:?}: duplicate seeder name")]
+    DuplicateSeeder(String),
+
+    /// There is no seeder with this name.
+    #[error("seeder name {0:?}: seeder not found")]
+    SeederNotFound(String),
+
+    /// A seeder depends on this one, but it is not registered. Nothing ran.
+    #[error("dependency {0:?}: seeder not found")]
+    DependencyNotFound(String),
+
+    /// Seeders depend on each other. The names are in the order of the circle, and the first one
+    /// is also the last. Nothing ran.
+    #[error("{}: circular seeder dependency", .0.join(" -> "))]
+    CircularDependency(Vec<String>),
+
+    /// A seeder failed. Those before it did run.
+    #[error("seeder {seeder:?}: {source}")]
+    Seeder {
+        /// The name of the seeder.
+        seeder: String,
+        /// The error that it returned.
+        source: Box<Error>,
+    },
+
+    /// A seeder has no method [`rollback`](crate::seeder::Seeder::rollback).
+    #[error("seeder {0:?} does not support rollback")]
+    RollbackNotSupported(String),
+
+    /// A seeder could not be rolled back.
+    #[error("seeder {seeder:?} rollback: {source}")]
+    SeederRollback {
+        /// The name of the seeder.
+        seeder: String,
+        /// The error that it returned.
+        source: Box<Error>,
+    },
+
+    /// [`Runner::truncate`](crate::seeder::Runner::truncate) could not empty a table.
+    #[error("truncate table {table:?}: {}", describe(.source))]
+    Truncate {
+        /// The name of the table.
+        table: String,
+        /// The error of the database.
+        source: sqlx::Error,
+    },
+
+    /// The records for [`Db::create_many`](crate::Db::create_many) do not fit together, or there
+    /// are none. Nothing was inserted.
+    #[error("{0}")]
+    InvalidRecords(String),
+
+    /// The database refused some records of [`Db::create_many`](crate::Db::create_many). Those
+    /// before them were inserted.
+    #[error("batch [{start}:{end}] failed: {}", describe(.source))]
+    CreateMany {
+        /// The first record that was refused together with others, starting at 0.
+        start: usize,
+        /// The first record after those.
+        end: usize,
+        /// The error of the database.
+        source: sqlx::Error,
+    },
+
+    /// The configuration cannot be read, or something in it is wrong or missing.
+    #[error("{0}")]
+    InvalidConfig(String),
+
+    /// The file with the configuration could not be opened.
+    #[error("failed to read config file {}: {source}", .path.display())]
+    ReadConfig {
+        /// The file.
+        path: PathBuf,
+        /// Why that did not work.
+        source: std::io::Error,
+    },
+
+    /// There is no connection with this name.
+    #[error("connection {0:?}: connection not found")]
+    ConnectionNotFound(String),
+
+    /// The database could not be reached, or did not accept the user.
+    #[error("connection {connection:?}: database connection failed: {}", describe(.source))]
+    ConnectionFailed {
+        /// The name of the connection.
+        connection: String,
+        /// The error of the database.
+        source: sqlx::Error,
+    },
+
+    /// A connection has an unknown driver, or one whose feature is not enabled.
+    #[error(
+        "connection {connection:?}: driver {driver:?}: database driver not found; it needs the \
+         feature of rustpackx-migration for that database"
+    )]
+    DriverNotFound {
+        /// The name of the connection.
+        connection: String,
+        /// The name of the driver.
+        driver: String,
+    },
+
+    /// A [`Manager`](crate::database::Manager) without connections has no default one.
+    #[error("no default connection set")]
+    NoDefaultConnection,
+
     /// The SQL of a dry-run could not be written.
     #[error("dry-run: {0}")]
     DryRun(#[source] std::io::Error),
@@ -120,8 +232,8 @@ pub enum Error {
 }
 
 impl Error {
-    /// Makes an error out of a text or any other error, for a migration or a hook that fails for
-    /// a reason of its own.
+    /// Makes an error out of a text or any other error, for a migration, a seeder or a hook that
+    /// fails for a reason of its own.
     ///
     /// ```
     /// use rustpackx_migration::{Error, Migration, Result, Schema};
@@ -208,11 +320,7 @@ impl fmt::Display for MigrationError {
         if let Some(position) = self.position {
             write!(f, "\n  Position: character {position}")?;
         }
-        match postgres_error(&self.cause) {
-            // SQLx adds "at line 270" to it, which is a line in the source code of PostgreSQL.
-            Some(error) => write!(f, "\n  Cause: {}", error.message()),
-            None => write!(f, "\n  Cause: {}", self.cause),
-        }
+        write!(f, "\n  Cause: {}", self.cause)
     }
 }
 
@@ -222,23 +330,28 @@ impl std::error::Error for MigrationError {
     }
 }
 
-#[cfg(feature = "postgres")]
-fn postgres_error(error: &Error) -> Option<&sqlx::postgres::PgDatabaseError> {
-    match error {
-        Error::Database(sqlx::Error::Database(error)) => error.try_downcast_ref(),
-        _ => None,
+/// SQLx adds "at line 270" to an error of PostgreSQL, which is a line in the source code of
+/// PostgreSQL. Without that, it is easier to find the problem.
+fn describe(error: &sqlx::Error) -> String {
+    #[cfg(feature = "postgres")]
+    if let Some(error) = postgres_error(error) {
+        return error.message().to_owned();
     }
+    error.to_string()
 }
 
-#[cfg(not(feature = "postgres"))]
-fn postgres_error(_: &Error) -> Option<&dyn sqlx::error::DatabaseError> {
-    None
+#[cfg(feature = "postgres")]
+fn postgres_error(error: &sqlx::Error) -> Option<&sqlx::postgres::PgDatabaseError> {
+    error.as_database_error()?.try_downcast_ref()
 }
 
 #[cfg(feature = "postgres")]
 fn position(error: &Error) -> Option<usize> {
     use sqlx::postgres::PgErrorPosition;
 
+    let Error::Database(error) = error else {
+        return None;
+    };
     match postgres_error(error)?.position()? {
         PgErrorPosition::Original(position) => Some(position),
         // In a statement that the database made itself, such as in a function.

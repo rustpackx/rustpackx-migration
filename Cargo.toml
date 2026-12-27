@@ -11,7 +11,16 @@ keywords = ["migration", "schema", "database", "sqlx", "sql"]
 categories = ["database"]
 # A list of what to publish, and not of what to leave out: with `exclude`, Cargo also publishes
 # the files that Git ignores, such as PLAN.md.
-include = ["/src", "/examples", "/tests", "/CHANGELOG.md", "/LICENSE", "/PARITY.md", "/README.md"]
+include = [
+    "/src",
+    "/docs",
+    "/examples",
+    "/tests",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/PARITY.md",
+    "/README.md",
+]
 
 [features]
 postgres = ["sqlx/postgres"]
@@ -19,15 +28,31 @@ mysql = ["sqlx/mysql"]
 sqlite = ["sqlx/sqlite"]
 # Date and time values as the default of a column.
 time = ["dep:time"]
+# The command line tool, and its configuration in migration.json.
+cli = [
+    "dep:chrono",
+    "dep:clap",
+    "dep:serde_json",
+    "dep:tokio",
+    "dep:tracing-subscriber",
+    "sqlx/runtime-tokio",
+]
 
 [dependencies]
+# Only for the local time: that of the crate `time` does not work with several threads.
+chrono = { version = "0.4", default-features = false, features = ["clock"], optional = true }
+clap = { version = "4.6", default-features = false, features = ["derive", "error-context", "help", "std", "usage"], optional = true }
 futures-timer = "3.0"
+serde_json = { version = "1.0", optional = true }
 sqlx = { version = "0.9", default-features = false }
 thiserror = "2.0"
 time = { version = "0.3", optional = true }
+tokio = { version = "1.55", features = ["macros", "rt-multi-thread"], optional = true }
 tracing = { version = "0.1", default-features = false }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"], optional = true }
 
 [dev-dependencies]
+actix-web = { version = "4.12", default-features = false, features = ["macros"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 serde_json = "1.0"
 # MySQL 8.4 only accepts a password over an encrypted connection.
@@ -37,9 +62,32 @@ tokio = { version = "1.55", features = ["macros", "net", "rt-multi-thread", "syn
 tracing = { version = "0.1", features = ["std"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
 
+# Its documentation would have the same name as that of the library.
+[[bin]]
+name = "rustpackx-migration"
+path = "src/main.rs"
+required-features = ["cli"]
+doc = false
+
+[[example]]
+name = "actix-web"
+required-features = ["sqlite"]
+
 [[example]]
 name = "axum"
 required-features = ["sqlite"]
+
+[[example]]
+name = "plain"
+required-features = ["sqlite"]
+
+[[test]]
+name = "cli"
+required-features = ["cli", "mysql", "postgres", "sqlite"]
+
+[[test]]
+name = "database"
+required-features = ["mysql", "postgres", "sqlite"]
 
 [[test]]
 name = "db"
@@ -50,12 +98,16 @@ name = "dry_run"
 required-features = ["mysql", "postgres", "sqlite"]
 
 [[test]]
+name = "factory"
+required-features = ["time"]
+
+[[test]]
 name = "golden_on_databases"
 required-features = ["mysql", "postgres", "sqlite", "time"]
 
 [[test]]
 name = "interop"
-required-features = ["mysql", "postgres", "sqlite"]
+required-features = ["cli", "mysql", "postgres", "sqlite"]
 
 [[test]]
 name = "lock"
@@ -72,6 +124,14 @@ required-features = ["mysql", "postgres", "sqlite"]
 [[test]]
 name = "schema"
 required-features = ["mysql", "postgres", "sqlite", "time"]
+
+[[test]]
+name = "seeder"
+required-features = ["mysql", "postgres", "sqlite", "time"]
+
+[[test]]
+name = "seeders_macro"
+required-features = ["sqlite"]
 
 [package.metadata.docs.rs]
 all-features = true

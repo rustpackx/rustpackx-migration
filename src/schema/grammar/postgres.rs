@@ -1,7 +1,7 @@
 use super::{Blueprint, ColumnDefinition, ColumnType, Grammar};
 use super::{check_columns, check_foreign_keys, primary_key, surround};
 use crate::Result;
-use crate::schema::{IndexDefinition, blueprint::Command, index::IndexType};
+use crate::schema::{Dialect, IndexDefinition, blueprint::Command, index::IndexType};
 
 #[derive(Debug)]
 pub(crate) struct PostgresGrammar;
@@ -49,6 +49,10 @@ impl PostgresGrammar {
 }
 
 impl Grammar for PostgresGrammar {
+    fn dialect(&self) -> Dialect {
+        Dialect::Postgres
+    }
+
     fn quote(&self, name: &str) -> String {
         surround(name, '"')
     }

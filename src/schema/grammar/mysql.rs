@@ -1,7 +1,7 @@
 use super::{Blueprint, ColumnDefinition, ColumnType, Grammar, Literal};
 use super::{check_columns, check_foreign_keys, primary_key, surround};
 use crate::Result;
-use crate::schema::{blueprint::Command, index::IndexType};
+use crate::schema::{Dialect, blueprint::Command, index::IndexType};
 
 #[derive(Debug)]
 pub(crate) struct MySqlGrammar;
@@ -41,6 +41,10 @@ impl MySqlGrammar {
 }
 
 impl Grammar for MySqlGrammar {
+    fn dialect(&self) -> Dialect {
+        Dialect::MySql
+    }
+
     fn quote(&self, name: &str) -> String {
         surround(name, '`')
     }

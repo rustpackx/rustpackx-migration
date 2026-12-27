@@ -40,6 +40,7 @@ on_own_database!(postgres Postgres, mysql MySql, sqlite Sqlite: {
     refresh,
     rollback_follows_the_batches,
     status_is_read_only,
+    takes_over_from_sqlx,
     tracking_failure_undoes_the_migration,
     unregistered_migration_changes_nothing,
     up_status_rollback_reset,
@@ -665,6 +666,40 @@ async fn status_is_read_only(t: &mut Server) {
         assert_eq!((*applied, batch, applied_at), (false, &None, &None));
     }
     assert!(!t.has_table("migrations").await);
+}
+
+/// The SQL in the documentation, for a database that had the migrations of SQLx before.
+async fn takes_over_from_sqlx(t: &mut Server) {
+    // The table of SQLx 0.9, without the columns that nothing here reads.
+    t.db.execute(
+        "CREATE TABLE _sqlx_migrations (
+            version BIGINT PRIMARY KEY, description TEXT NOT NULL, success BOOLEAN NOT NULL
+        )",
+    )
+    .await;
+    t.db.execute(
+        "INSERT INTO _sqlx_migrations (version, description, success) VALUES
+            (20240101000001, 'create users table', true),
+            (20240101000002, 'create posts table', false)",
+    )
+    .await;
+    t.db.execute("CREATE TABLE users (id BIGINT PRIMARY KEY)")
+        .await;
+
+    let page = include_str!("../docs/migrations/registering-migrations.md");
+    let (_, section) = page
+        .split_once("### From the migrations of SQLx")
+        .expect("the section");
+    let (_, sql) = section.split_once("```sql\n").expect("the SQL");
+    let (sql, _) = sql.split_once("```").expect("the end of the SQL");
+    let mut m = t.migrator();
+    register(&mut m, &[CREATE_USERS]);
+    m.install().await.expect("install");
+    t.db.execute(sql.trim()).await;
+
+    // The table `users` exists, so running the first one again would fail.
+    m.up().await.expect("nothing to do");
+    assert_eq!(t.tracked().await, rows(&[(CREATE_USERS, 1)]));
 }
 
 /// Go: `TestMixedNameFormats` and `TestMixedNameFormats_RollbackReversesUp`.

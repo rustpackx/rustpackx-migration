@@ -1,6 +1,6 @@
 /target
-# Notes that are only on one computer. README.md is the documentation.
+# Notes that are only on one computer. README.md and docs are the documentation.
 /PLAN.md
 /CLAUDE.local.md
-# Made by the example.
+# Made by the examples with a web server.
 /todos.db*

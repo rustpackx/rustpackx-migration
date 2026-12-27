@@ -39,9 +39,14 @@ enum Pool {
 
 impl Db {
     /// Runs SQL that works on this database, and returns how many rows it changed. It has no
-    /// parameters; for those, use the pool itself with [`postgres`](Self::postgres),
+    /// parameters; for rows, use [`create_many`](Self::create_many), and for anything else the pool
+    /// itself with [`postgres`](Self::postgres),
     /// [`mysql`](Self::mysql) or [`sqlite`](Self::sqlite). Never put input of a user in it.
     pub async fn execute(&self, sql: &str) -> Result<u64> {
+        Ok(self.run(sql).await?)
+    }
+
+    pub(crate) async fn run(&self, sql: &str) -> sqlx::Result<u64> {
         let sql = raw_sql(AssertSqlSafe(sql));
         Ok(for_database!(&self.0, Pool(pool) => sql.execute(pool).await?.rows_affected()))
     }
@@ -59,6 +64,10 @@ impl Db {
 
     pub(crate) fn max_connections(&self) -> u32 {
         for_database!(&self.0, Pool(pool) => pool.options().get_max_connections())
+    }
+
+    pub(crate) async fn close(&self) {
+        for_database!(&self.0, Pool(pool) => pool.close().await);
     }
 
     pub(crate) async fn acquire(&self) -> sqlx::Result<PoolConnection> {

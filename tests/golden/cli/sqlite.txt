@@ -1,0 +1,336 @@
+$ migrator migrate --dry-run
+exit: 1
+
+$ migrator migrate:fresh --dry-run
+-- Fresh: drop all tables
+PRAGMA foreign_keys = OFF;
+-- Migration: 20240101000001_create_users_table
+CREATE TABLE "users" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "name" TEXT NOT NULL, "email" TEXT NOT NULL);
+CREATE UNIQUE INDEX "uniq_users_email" ON "users" ("email");
+CREATE INDEX "idx_users_name" ON "users" ("name");
+-- Migration: 20240101000002_create_posts_table
+CREATE TABLE "posts" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "user_id" INTEGER NOT NULL, "title" TEXT NOT NULL, CONSTRAINT "fk_posts_user_id" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE);
+-- Migration: 20240101000003_add_bio_to_users_table
+ALTER TABLE "users" ADD COLUMN "bio" TEXT;
+exit: 0
+
+$ migrator migrate:status
+Migration                               Status    Batch   Applied At
+20240101000001_create_users_table       Pending           
+20240101000002_create_posts_table       Pending           
+20240101000003_add_bio_to_users_table   Pending           
+exit: 0
+
+$ migrator migrate:status --check
+Migration                               Status    Batch   Applied At
+20240101000001_create_users_table       Pending           
+20240101000002_create_posts_table       Pending           
+20240101000003_add_bio_to_users_table   Pending           
+stderr: 3 migration(s) pending
+exit: 1
+
+$ migrator migrate:rollback
+Nothing to roll back.
+exit: 0
+
+$ migrator migrate --dry-run
+-- Migration: 20240101000001_create_users_table
+CREATE TABLE "users" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "name" TEXT NOT NULL, "email" TEXT NOT NULL);
+CREATE UNIQUE INDEX "uniq_users_email" ON "users" ("email");
+CREATE INDEX "idx_users_name" ON "users" ("name");
+-- Migration: 20240101000002_create_posts_table
+CREATE TABLE "posts" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "user_id" INTEGER NOT NULL, "title" TEXT NOT NULL, CONSTRAINT "fk_posts_user_id" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE);
+-- Migration: 20240101000003_add_bio_to_users_table
+ALTER TABLE "users" ADD COLUMN "bio" TEXT;
+exit: 0
+
+$ migrator migrate:install
+exit: 0
+
+$ migrator migrate:install
+exit: 0
+
+$ migrator migrate:reset --dry-run
+-- Nothing to roll back.
+exit: 0
+
+$ migrator migrate --config=migration.json
+Migrated:    20240101000001_create_users_table (DURATION)
+Migrated:    20240101000002_create_posts_table (DURATION)
+Migrated:    20240101000003_add_bio_to_users_table (DURATION)
+exit: 0
+
+$ migrator migrate
+Nothing to migrate.
+exit: 0
+
+$ migrator --config migration.json migrate --dry-run
+-- Nothing to migrate.
+exit: 0
+
+$ migrator migrate:status
+Migration                               Status    Batch   Applied At
+20240101000001_create_users_table       Applied   1       DATE TIME
+20240101000002_create_posts_table       Applied   1       DATE TIME
+20240101000003_add_bio_to_users_table   Applied   1       DATE TIME
+exit: 0
+
+$ migrator migrate:status --check
+Migration                               Status    Batch   Applied At
+20240101000001_create_users_table       Applied   1       DATE TIME
+20240101000002_create_posts_table       Applied   1       DATE TIME
+20240101000003_add_bio_to_users_table   Applied   1       DATE TIME
+exit: 0
+
+$ migrator db:seed --class PostSeeder
+DATETIME [INFO] Running seeder: UserSeeder
+DATETIME [INFO] Seeder UserSeeder completed
+DATETIME [INFO] Running seeder: PostSeeder
+DATETIME [INFO] Seeder PostSeeder completed
+exit: 0
+
+$ migrator db:seed --tag none
+DATETIME [INFO] No seeders to run
+exit: 0
+
+$ migrator db:seed --class Nobody
+stderr: Error: seeder name "Nobody": seeder not found
+exit: 1
+
+$ migrator db:seed
+DATETIME [INFO] Running seeder: FailingSeeder
+DATETIME [ERROR] Seeder FailingSeeder failed: this one always fails
+stderr: Error: seeder "FailingSeeder": this one always fails
+exit: 1
+
+$ migrator db:seed --class PostSeeder --tag base
+stderr: Error: --class and --tag cannot be used together
+exit: 1
+
+$ migrator db:seed:rollback
+stderr: Error: --class flag is required
+exit: 1
+
+$ migrator db:seed:rollback --class Nobody
+stderr: Error: seeder name "Nobody": seeder not found
+exit: 1
+
+$ migrator db:seed:rollback --class PostSeeder
+exit: 1
+
+$ migrator db:seed:truncate --table posts
+DATETIME [INFO] Table posts truncated
+exit: 0
+
+$ migrator db:seed:truncate --table=
+stderr: Error: --table flag is required
+exit: 1
+
+$ migrator db:seed:rollback --class=UserSeeder
+DATETIME [INFO] Rolling back seeder: UserSeeder
+DATETIME [INFO] Seeder UserSeeder rolled back
+exit: 0
+
+$ migrator db:seed --tag base
+DATETIME [INFO] Running seeder: UserSeeder
+DATETIME [INFO] Seeder UserSeeder completed
+exit: 0
+
+$ migrator db:seed --tag base
+exit: 1
+
+$ migrator migrate:rollback --dry-run
+-- Migration: 20240101000003_add_bio_to_users_table
+ALTER TABLE "users" DROP COLUMN "bio";
+-- Migration: 20240101000002_create_posts_table
+DROP TABLE IF EXISTS "posts";
+-- Migration: 20240101000001_create_users_table
+DROP TABLE IF EXISTS "users";
+exit: 0
+
+$ migrator migrate:rollback --step 1
+Rolled back: 20240101000003_add_bio_to_users_table (DURATION)
+exit: 0
+
+$ migrator migrate:status --check
+Migration                               Status    Batch   Applied At
+20240101000001_create_users_table       Applied   1       DATE TIME
+20240101000002_create_posts_table       Applied   1       DATE TIME
+20240101000003_add_bio_to_users_table   Pending           
+stderr: 1 migration(s) pending
+exit: 1
+
+$ migrator migrate:refresh --dry-run
+-- Migration: 20240101000002_create_posts_table
+DROP TABLE IF EXISTS "posts";
+-- Migration: 20240101000001_create_users_table
+DROP TABLE IF EXISTS "users";
+-- Migration: 20240101000001_create_users_table
+CREATE TABLE "users" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "name" TEXT NOT NULL, "email" TEXT NOT NULL);
+CREATE UNIQUE INDEX "uniq_users_email" ON "users" ("email");
+CREATE INDEX "idx_users_name" ON "users" ("name");
+-- Migration: 20240101000002_create_posts_table
+CREATE TABLE "posts" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "user_id" INTEGER NOT NULL, "title" TEXT NOT NULL, CONSTRAINT "fk_posts_user_id" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE);
+-- Migration: 20240101000003_add_bio_to_users_table
+ALTER TABLE "users" ADD COLUMN "bio" TEXT;
+exit: 0
+
+$ migrator migrate:refresh
+Rolled back: 20240101000002_create_posts_table (DURATION)
+Rolled back: 20240101000001_create_users_table (DURATION)
+Migrated:    20240101000001_create_users_table (DURATION)
+Migrated:    20240101000002_create_posts_table (DURATION)
+Migrated:    20240101000003_add_bio_to_users_table (DURATION)
+exit: 0
+
+$ migrator migrate:rollback --step=2
+Rolled back: 20240101000003_add_bio_to_users_table (DURATION)
+Rolled back: 20240101000002_create_posts_table (DURATION)
+exit: 0
+
+$ migrator migrate --no-lock --lock-timeout 1s
+Migrated:    20240101000002_create_posts_table (DURATION)
+Migrated:    20240101000003_add_bio_to_users_table (DURATION)
+exit: 0
+
+$ migrator migrate:status
+Migration                               Status    Batch   Applied At
+20240101000001_create_users_table       Applied   1       DATE TIME
+20240101000002_create_posts_table       Applied   2       DATE TIME
+20240101000003_add_bio_to_users_table   Applied   2       DATE TIME
+exit: 0
+
+$ migrator migrate:reset
+Are you sure you want to rollback all migrations? [y/N]: (no newline)
+stderr: Error: no answer: the input is not interactive; use --force to run without confirmation
+exit: 1
+
+$ migrator migrate:reset < "n\n"
+Are you sure you want to rollback all migrations? [y/N]: Operation cancelled.
+Nothing to roll back.
+exit: 0
+
+$ migrator migrate:reset --force=false < "maybe"
+Are you sure you want to rollback all migrations? [y/N]: Operation cancelled.
+Nothing to roll back.
+exit: 0
+
+$ migrator migrate:reset < " Yes \n"
+Are you sure you want to rollback all migrations? [y/N]: Rolled back: 20240101000003_add_bio_to_users_table (DURATION)
+Rolled back: 20240101000002_create_posts_table (DURATION)
+Rolled back: 20240101000001_create_users_table (DURATION)
+exit: 0
+
+$ migrator migrate:reset --force
+Nothing to roll back.
+exit: 0
+
+$ migrator migrate:fresh
+Are you sure you want to drop all tables and re-run all migrations? [y/N]: (no newline)
+stderr: Error: no answer: the input is not interactive; use --force to run without confirmation
+exit: 1
+
+$ migrator migrate:fresh < "\n"
+Are you sure you want to drop all tables and re-run all migrations? [y/N]: Operation cancelled.
+Nothing to migrate.
+exit: 0
+
+$ migrator migrate:fresh < "y"
+Are you sure you want to drop all tables and re-run all migrations? [y/N]: Migrated:    20240101000001_create_users_table (DURATION)
+Migrated:    20240101000002_create_posts_table (DURATION)
+Migrated:    20240101000003_add_bio_to_users_table (DURATION)
+exit: 0
+
+$ migrator migrate:fresh --dry-run
+-- Fresh: drop all tables
+PRAGMA foreign_keys = OFF;
+DROP TABLE IF EXISTS "migrations";
+DROP TABLE IF EXISTS "users";
+DROP TABLE IF EXISTS "posts";
+-- Migration: 20240101000001_create_users_table
+CREATE TABLE "users" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "name" TEXT NOT NULL, "email" TEXT NOT NULL);
+CREATE UNIQUE INDEX "uniq_users_email" ON "users" ("email");
+CREATE INDEX "idx_users_name" ON "users" ("name");
+-- Migration: 20240101000002_create_posts_table
+CREATE TABLE "posts" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "user_id" INTEGER NOT NULL, "title" TEXT NOT NULL, CONSTRAINT "fk_posts_user_id" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE);
+-- Migration: 20240101000003_add_bio_to_users_table
+ALTER TABLE "users" ADD COLUMN "bio" TEXT;
+exit: 0
+
+$ migrator migrate:fresh --force
+Migrated:    20240101000001_create_users_table (DURATION)
+Migrated:    20240101000002_create_posts_table (DURATION)
+Migrated:    20240101000003_add_bio_to_users_table (DURATION)
+exit: 0
+
+$ migrator migrate:refresh --lock-timeout=0
+Rolled back: 20240101000003_add_bio_to_users_table (DURATION)
+Rolled back: 20240101000002_create_posts_table (DURATION)
+Rolled back: 20240101000001_create_users_table (DURATION)
+Migrated:    20240101000001_create_users_table (DURATION)
+Migrated:    20240101000002_create_posts_table (DURATION)
+Migrated:    20240101000003_add_bio_to_users_table (DURATION)
+exit: 0
+
+$ migrator 
+exit: 0
+
+$ migrator help
+exit: 0
+
+$ migrator --help
+exit: 0
+
+$ migrator migrate --help
+exit: 0
+
+$ migrator version
+exit: 0
+
+$ migrator --version
+exit: 0
+
+$ migrator unknown
+exit: 1
+
+$ migrator migrate 2
+exit: 1
+
+$ migrator migrate --unknown
+exit: 1
+
+$ migrator migrate --lock-timeout 5
+exit: 1
+
+$ migrator migrate:rollback --step x
+exit: 1
+
+$ migrator migrate:rollback --step=-1
+exit: 1
+
+$ migrator migrate:fresh --force false
+exit: 1
+
+$ migrator make:migration
+exit: 1
+
+$ migrator migrate --config none.json
+stderr: Error: config file "none.json" not found, and no GOMIGRATE_DB_* environment variables are set
+exit: 1
+
+$ migrator make:migration CreateUsers
+stderr: Error: invalid description: migration name "CreateUsers" must be lower snake_case matching ^[a-z][a-z0-9_]*$ (e.g. "create_users_table")
+exit: 1
+
+$ migrator make:seeder a-b
+stderr: Error: invalid description: seeder name "a-b" must be lower snake_case matching ^[a-z][a-z0-9_]*$ (e.g. "create_users_table")
+exit: 1
+
+$ migrator make:factory 1
+stderr: Error: invalid description: factory name "1" must be lower snake_case matching ^[a-z][a-z0-9_]*$ (e.g. "create_users_table")
+exit: 1
+
+$ migrator make:migration a --create a --table b
+stderr: Error: --create and --table cannot be used together
+exit: 1
+

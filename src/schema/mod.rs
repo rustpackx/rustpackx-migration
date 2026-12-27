@@ -74,6 +74,17 @@ pub struct Schema<'c> {
     failed_sql: Option<String>,
 }
 
+/// The kind of a database.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Dialect {
+    /// PostgreSQL.
+    Postgres,
+    /// MySQL.
+    MySql,
+    /// SQLite.
+    Sqlite,
+}
+
 #[derive(Debug)]
 enum Target<'c> {
     Database(Connection<'c>),
@@ -159,6 +170,26 @@ impl<'c> Schema<'c> {
     /// ```
     pub async fn raw_exec(&mut self, sql: &str) -> Result<()> {
         self.execute(sql.to_owned()).await
+    }
+
+    /// Which database this is, for a migration that needs other SQL on each. It also knows in a
+    /// dry-run.
+    ///
+    /// ```
+    /// # use rustpackx_migration::{Result, Schema};
+    /// use rustpackx_migration::schema::Dialect;
+    ///
+    /// # async fn up(s: &mut Schema<'_>) -> Result<()> {
+    /// let sql = match s.dialect() {
+    ///     // MySQL cannot leave rows out of an index.
+    ///     Dialect::MySql => "CREATE INDEX jobs_due_at ON jobs (done_at, due_at)",
+    ///     _ => "CREATE INDEX jobs_due_at ON jobs (due_at) WHERE done_at IS NULL",
+    /// };
+    /// s.raw_exec(sql).await
+    /// # }
+    /// ```
+    pub fn dialect(&self) -> Dialect {
+        self.grammar.dialect()
     }
 
     async fn execute_all(&mut self, statements: Vec<String>) -> Result<()> {

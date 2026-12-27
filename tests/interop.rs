@@ -14,6 +14,7 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use rustpackx_migration::{Error, Migrator};
+use support::commands;
 use support::migrations::{ADD_BIO, CREATE_POSTS, CREATE_USERS, register, rows};
 use support::server::{self, Server};
 use support::{Kind, mysql_url, postgres_url};
@@ -36,9 +37,9 @@ macro_rules! ignored_tests {
 }
 
 ignored_tests! {
-    postgres Postgres: go_starts_and_rust_continues, rust_starts_and_go_continues, lock;
-    mysql MySql: go_starts_and_rust_continues, rust_starts_and_go_continues, lock;
-    sqlite Sqlite: go_starts_and_rust_continues, rust_starts_and_go_continues;
+    postgres Postgres: go_starts_and_rust_continues, rust_starts_and_go_continues, lock, cli;
+    mysql MySql: go_starts_and_rust_continues, rust_starts_and_go_continues, lock, cli;
+    sqlite Sqlite: go_starts_and_rust_continues, rust_starts_and_go_continues, cli;
 }
 
 const NAMES: [&str; 3] = [CREATE_USERS, CREATE_POSTS, ADD_BIO];
@@ -181,4 +182,31 @@ async fn lock(t: &mut Server) {
     assert!(matches!(error, Err(Error::LockTimeout { .. })), "{error:?}");
     one_try.up().await.expect("up after the release");
     compare_status(t, &[(CREATE_USERS, 1), (CREATE_POSTS, 2)]).await;
+}
+
+/// The same `migration.json` and commands show the same, end with the same exit code, and leave
+/// the same in the database. With `UPDATE_GOLDEN=1`, this writes what Go shows to
+/// `tests/golden/cli`.
+async fn cli(t: &mut Server) {
+    let go = commands::run(t, &|| {
+        let mut command = Command::new(program());
+        command.arg("cli");
+        command
+    });
+    let golden = commands::golden(t.kind);
+    if std::env::var_os("UPDATE_GOLDEN").is_some() {
+        std::fs::write(&golden, &go).expect("tests/golden/cli");
+    }
+
+    let mut other = Server::new(t.kind, "interop_cli_rust").await;
+    let ours = commands::run(&other, &|| Command::new(commands::program()));
+    commands::assert_same(&ours, &go);
+    assert_eq!(other.tracked().await, t.tracked().await);
+    for table in ["users", "posts"] {
+        assert_eq!(other.db.columns(table).await, t.db.columns(table).await);
+    }
+    other.remove().await;
+
+    let golden = std::fs::read_to_string(golden).expect("run this with UPDATE_GOLDEN=1");
+    assert_eq!(go, golden, "Go shows something else than tests/golden/cli");
 }

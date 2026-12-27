@@ -1,6 +1,6 @@
 use super::{Blueprint, ColumnDefinition, ColumnType, Grammar};
 use super::{check_columns, check_foreign_keys, surround};
-use crate::schema::{ForeignKeyDefinition, blueprint::Command, index::IndexType};
+use crate::schema::{Dialect, ForeignKeyDefinition, blueprint::Command, index::IndexType};
 use crate::{Error, Result};
 
 #[derive(Debug)]
@@ -46,6 +46,10 @@ impl SqliteGrammar {
 }
 
 impl Grammar for SqliteGrammar {
+    fn dialect(&self) -> Dialect {
+        Dialect::Sqlite
+    }
+
     fn quote(&self, name: &str) -> String {
         surround(name, '"')
     }
@@ -83,15 +87,9 @@ impl Grammar for SqliteGrammar {
         })
     }
 
-    /// In UTC, like `CURRENT_TIMESTAMP`, because the text has no time zone.
     #[cfg(feature = "time")]
     fn format_timestamp(&self, value: time::OffsetDateTime) -> String {
-        let value = value.to_offset(time::UtcOffset::UTC);
-        format!(
-            "{}{}",
-            super::format_seconds(value),
-            super::format_fraction(value)
-        )
+        super::format_utc(value)
     }
 
     fn compile_create(&self, blueprint: &Blueprint) -> Result<Vec<String>> {

@@ -2,7 +2,10 @@
 
 #![allow(dead_code, reason = "not every test file uses everything")]
 
+pub mod commands;
+pub mod log;
 pub mod migrations;
+pub mod project;
 pub mod server;
 
 use rustpackx_migration::Schema;

@@ -4,6 +4,11 @@
 //	interop URL DATABASE COUNT OPERATION [STEPS]
 //
 // COUNT is how many of the migrations are registered.
+//
+//	interop cli ARGUMENTS
+//
+// This is the command line tool with all migrations, and the seeders of
+// tests/support/program.rs.
 package main
 
 import (
@@ -21,9 +26,11 @@ import (
 	_ "github.com/lib/pq"
 	_ "modernc.org/sqlite"
 
+	"github.com/gopackx/go-migration/pkg/cli/app"
 	"github.com/gopackx/go-migration/pkg/migrator"
 	"github.com/gopackx/go-migration/pkg/schema"
 	"github.com/gopackx/go-migration/pkg/schema/grammars"
+	"github.com/gopackx/go-migration/pkg/seeder"
 )
 
 type migration struct {
@@ -71,8 +78,47 @@ var migrations = []migration{
 	},
 }
 
+// userSeeder can be undone, and has a tag.
+type userSeeder struct{}
+
+func (userSeeder) Run(db *sql.DB) error {
+	_, err := db.Exec("INSERT INTO users (name, email) VALUES ('Ann', 'ann@example.com')")
+	return err
+}
+
+func (userSeeder) Tags() []string { return []string{"base"} }
+
+func (userSeeder) Rollback(db *sql.DB) error {
+	_, err := db.Exec("DELETE FROM users")
+	return err
+}
+
+type postSeeder struct{}
+
+func (postSeeder) Run(db *sql.DB) error {
+	_, err := db.Exec("INSERT INTO posts (user_id, title) SELECT id, 'Hello' FROM users")
+	return err
+}
+
+func (postSeeder) DependsOn() []string { return []string{"UserSeeder"} }
+
+type failingSeeder struct{}
+
+func (failingSeeder) Run(*sql.DB) error { return errors.New("this one always fails") }
+
 func main() {
 	log.SetFlags(0)
+	if len(os.Args) > 1 && os.Args[1] == "cli" {
+		for _, migration := range migrations {
+			migrator.AutoRegister(migration.name, migration)
+		}
+		seeder.AutoRegister("UserSeeder", userSeeder{})
+		seeder.AutoRegister("PostSeeder", postSeeder{})
+		seeder.AutoRegister("FailingSeeder", failingSeeder{})
+		os.Args = append(os.Args[:1], os.Args[2:]...)
+		app.Run()
+		return
+	}
 	if len(os.Args) < 5 {
 		log.Fatal("usage: interop URL DATABASE COUNT OPERATION [STEPS]")
 	}

@@ -3,13 +3,13 @@
 
 mod support;
 
-use std::io::{self, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use rustpackx_migration::{Error, Migration, Migrator, Result, Schema};
 use support::Kind;
+use support::log::Log;
 use support::migrations::{
     ADD_BIO, AddBio, CREATE_POSTS, CREATE_USERS, CreatePosts, CreateUsers, Sql, register, rows, sql,
 };
@@ -305,8 +305,15 @@ async fn lock_is_free_when_the_future_is_dropped(t: &mut Server) {
         delay: Duration::from_secs(60),
     };
     m.register(CREATE_USERS, slow).expect("register");
-    let cancelled = tokio::time::timeout(Duration::from_millis(700), m.up()).await;
-    assert!(cancelled.is_err() && runs.load(Ordering::SeqCst) == 1);
+    let started = async {
+        while runs.load(Ordering::SeqCst) == 0 {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    };
+    tokio::select! {
+        result = m.up() => panic!("it did not wait: {result:?}"),
+        () = started => {}
+    }
 
     // The connection is closed in the background.
     let mut other = Migrator::new(t.peer(2).await).with_lock_timeout(Duration::from_secs(10));
@@ -322,47 +329,9 @@ async fn lock_is_free_when_the_future_is_dropped(t: &mut Server) {
     lock.release().await.expect("release");
 }
 
-/// What `tracing` wrote.
-#[derive(Clone, Default)]
-struct Log(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Log {
-    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
-        self.0.lock().expect("no panic").write(bytes)
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Log {
-    /// Catches what this thread logs, for as long as the guard exists.
-    fn start() -> (Self, tracing::subscriber::DefaultGuard) {
-        let log = Self::default();
-        let writer = log.clone();
-        let subscriber = tracing_subscriber::fmt()
-            .with_max_level(tracing::Level::ERROR)
-            .with_ansi(false)
-            .with_writer(move || writer.clone())
-            .finish();
-        (log, tracing::subscriber::set_default(subscriber))
-    }
-
-    /// The lines of this library.
-    fn lines(&self) -> Vec<String> {
-        let text = String::from_utf8(self.0.lock().expect("no panic").clone());
-        let text = text.expect("a text");
-        let ours = text
-            .lines()
-            .filter(|line| line.contains("rustpackx_migration"));
-        ours.map(str::to_owned).collect()
-    }
-}
-
 /// Go: `TestUp_UnlockFailureIsLoggedNotReturned`.
 async fn lost_lock_is_logged_and_not_returned(t: &mut Server) {
-    let (log, _guard) = Log::start();
+    let (log, _guard) = Log::start(tracing::Level::ERROR);
     let mut m = t.migrator();
     m.register("20260101000000_end_session", end_session(t.kind))
         .expect("register");
@@ -394,7 +363,7 @@ async fn release_after_the_session_ended(t: &mut Server) {
 /// Go: `TestAfterHookError_IsLogged`.
 #[tokio::test]
 async fn after_hook_error_is_logged() {
-    let (log, _guard) = Log::start();
+    let (log, _guard) = Log::start(tracing::Level::ERROR);
     let t = Server::new(Kind::Sqlite, "after_hook_error").await;
     let mut m = t.migrator();
     register(&mut m, &[CREATE_USERS]);

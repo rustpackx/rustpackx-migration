@@ -27,7 +27,8 @@ jobs:
       - run: cargo clippy --all-features --all-targets --locked -- -D warnings
       - name: Check every database on its own
         run: |
-          for features in postgres mysql sqlite postgres,time mysql,time sqlite,time; do
+          for features in postgres mysql sqlite postgres,time mysql,time sqlite,time \
+              postgres,cli mysql,cli sqlite,cli; do
             cargo clippy --features "$features" --locked -- -D warnings
           done
       - run: cargo doc --all-features --no-deps --locked

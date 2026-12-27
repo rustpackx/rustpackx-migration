@@ -9,6 +9,7 @@
 //! It makes the file `todos.db` in the current folder. When it starts for the second time, there
 //! is nothing left to migrate.
 
+#[path = "../migrations/mod.rs"]
 mod migrations;
 
 use std::error::Error;

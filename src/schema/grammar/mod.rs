@@ -1,6 +1,7 @@
 //! The SQL of each database. It has to stay the same as that of go-migration, letter by letter;
 //! the tests compare it with the files in `tests/golden`.
 
+use super::Dialect;
 use super::blueprint::Blueprint;
 use super::column::{ColumnDefinition, ColumnType};
 use super::default_value::{DefaultValue, Literal};
@@ -32,6 +33,8 @@ pub(crate) use sqlite::SqliteGrammar;
 /// Turns definitions into the SQL of one database. Every `String` is a single statement, because
 /// not every driver accepts several at once.
 pub(crate) trait Grammar: std::fmt::Debug + Sync {
+    fn dialect(&self) -> Dialect;
+
     /// Quotes the name of a table, column or index. A dot is part of the name.
     fn quote(&self, name: &str) -> String;
 
@@ -238,7 +241,7 @@ fn surround(text: &str, quote: char) -> String {
 }
 
 #[cfg(feature = "time")]
-fn format_date(date: time::Date) -> String {
+pub(crate) fn format_date(date: time::Date) -> String {
     format!(
         "{:04}-{:02}-{:02}",
         date.year(),
@@ -257,8 +260,15 @@ fn format_seconds(value: time::OffsetDateTime) -> String {
     )
 }
 
+/// In UTC, like `CURRENT_TIMESTAMP` of MySQL and SQLite, because the text has no time zone.
+#[cfg(all(feature = "time", any(feature = "mysql", feature = "sqlite")))]
+pub(crate) fn format_utc(value: time::OffsetDateTime) -> String {
+    let value = value.to_offset(time::UtcOffset::UTC);
+    format!("{}{}", format_seconds(value), format_fraction(value))
+}
+
 /// The microseconds without zeros at the end, such as `.25`, or nothing.
-#[cfg(all(feature = "time", any(feature = "postgres", feature = "sqlite")))]
+#[cfg(feature = "time")]
 fn format_fraction(value: time::OffsetDateTime) -> String {
     match value.microsecond() {
         0 => String::new(),
