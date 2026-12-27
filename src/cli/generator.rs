@@ -4,7 +4,7 @@ use std::fs::{self, File};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
-use chrono::Local;
+use jiff::ZonedDateTime;
 
 use crate::seeder::factory::Faker;
 use crate::{Error, Result};
@@ -130,7 +130,7 @@ pub(super) enum Change {
 /// Makes a migration, adds it to the list, and returns the path of its file.
 pub(super) fn migration(folder: &str, description: &str, change: &Change) -> Result<PathBuf> {
     let name = type_name("migration", description, &["Migration", "Result", "Schema"])?;
-    let time = Local::now().format("%Y_%m_%d_%H%M%S");
+    let time = ZonedDateTime::now().strftime("%Y_%m_%d_%H%M%S");
     let random = Faker::random().int_between(0, 9999);
     let module = format!("m{time}_{random:04}_{description}");
     let content = match change {

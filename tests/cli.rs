@@ -412,7 +412,7 @@ fn logs_to_the_console_or_a_file() {
     };
     let is_line = |line: &str| {
         let (time, message) = line.split_at(line.find(' ').expect("a time"));
-        chrono_like(time) && message == " [INFO] No seeders to run"
+        looks_like_a_time(time) && message == " [INFO] No seeders to run"
     };
 
     let (shown, file) = run(r#""log_output": "console""#);
@@ -443,7 +443,7 @@ fn logs_to_the_console_or_a_file() {
 }
 
 /// Whether a text looks like 2026-12-27T13:20:48+07:00.
-fn chrono_like(time: &str) -> bool {
+fn looks_like_a_time(time: &str) -> bool {
     let digits = |text: &str| text.replace(|c: char| c.is_ascii_digit(), "0");
     let shape = digits(time).replace('-', "+");
     shape == "0000+00+00T00:00:00+00:00" || shape == "0000+00+00T00:00:00Z"

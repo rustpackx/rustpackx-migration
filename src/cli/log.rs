@@ -6,7 +6,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::sync::Arc;
 
-use chrono::{Local, SecondsFormat};
+use jiff::ZonedDateTime;
 use tracing::{Event, Level, Subscriber};
 use tracing_subscriber::fmt::format::Writer;
 use tracing_subscriber::fmt::writer::{BoxMakeWriter, MakeWriterExt};
@@ -69,9 +69,36 @@ where
         mut writer: Writer<'_>,
         event: &Event<'_>,
     ) -> fmt::Result {
-        let time = Local::now().to_rfc3339_opts(SecondsFormat::Secs, true);
+        let time = rfc3339(&ZonedDateTime::now());
         write!(writer, "{time} [{}] ", event.metadata().level())?;
         context.format_fields(writer.by_ref(), event)?;
         writeln!(writer)
+    }
+}
+
+/// The local time in the way of Go, which writes UTC as `Z`.
+fn rfc3339(time: &ZonedDateTime) -> String {
+    let zone = if time.offset().is_zero() { "Z" } else { "%:z" };
+    time.strftime(&format!("%Y-%m-%dT%H:%M:%S{zone}"))
+        .to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use jiff::tz::{Offset, TimeZone};
+
+    use super::*;
+
+    #[test]
+    fn writes_the_time_like_go() {
+        for (seconds, expected) in [
+            (0, "1970-01-01T00:00:00Z"),
+            (7 * 3600, "1970-01-01T07:00:00+07:00"),
+            (-12_600, "1969-12-31T20:30:00-03:30"),
+        ] {
+            let offset = Offset::from_seconds(seconds).expect("an offset");
+            let time = ZonedDateTime::UNIX_EPOCH.with_time_zone(TimeZone::fixed(offset));
+            assert_eq!(rfc3339(&time), expected);
+        }
     }
 }
