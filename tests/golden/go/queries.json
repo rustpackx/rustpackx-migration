@@ -1,0 +1,793 @@
+{
+  "drop/backslash": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE `a\\'b`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE \"a\\'b\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE \"a\\'b\""
+      ]
+    }
+  },
+  "drop/dot": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE `app.users`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE \"app.users\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE \"app.users\""
+      ]
+    }
+  },
+  "drop/odd": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE `odd\"tab``le's`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE \"odd\"\"tab`le's\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE \"odd\"\"tab`le's\""
+      ]
+    }
+  },
+  "drop/plain": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE `users`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE \"users\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE \"users\""
+      ]
+    }
+  },
+  "drop_all_tables/none": {
+    "mysql": {
+      "sql": [
+        "SET FOREIGN_KEY_CHECKS = 0",
+        "SET FOREIGN_KEY_CHECKS = 1"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DO $$ DECLARE s text := current_schema(); BEGIN IF s IS NULL THEN RAISE EXCEPTION 'no schema in the search_path exists'; END IF; EXECUTE format('DROP SCHEMA %I CASCADE', s); EXECUTE format('CREATE SCHEMA %I', s); END $$"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "PRAGMA foreign_keys = OFF"
+      ]
+    }
+  },
+  "drop_all_tables/two": {
+    "mysql": {
+      "sql": [
+        "SET FOREIGN_KEY_CHECKS = 0",
+        "DROP TABLE IF EXISTS `users`",
+        "DROP TABLE IF EXISTS `odd\"tab``le's`",
+        "SET FOREIGN_KEY_CHECKS = 1"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DO $$ DECLARE s text := current_schema(); BEGIN IF s IS NULL THEN RAISE EXCEPTION 'no schema in the search_path exists'; END IF; EXECUTE format('DROP SCHEMA %I CASCADE', s); EXECUTE format('CREATE SCHEMA %I', s); END $$"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "PRAGMA foreign_keys = OFF",
+        "DROP TABLE IF EXISTS \"users\"",
+        "DROP TABLE IF EXISTS \"odd\"\"tab`le's\""
+      ]
+    }
+  },
+  "drop_if_exists/backslash": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE IF EXISTS `a\\'b`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"a\\'b\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"a\\'b\""
+      ]
+    }
+  },
+  "drop_if_exists/dot": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE IF EXISTS `app.users`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"app.users\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"app.users\""
+      ]
+    }
+  },
+  "drop_if_exists/odd": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE IF EXISTS `odd\"tab``le's`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"odd\"\"tab`le's\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"odd\"\"tab`le's\""
+      ]
+    }
+  },
+  "drop_if_exists/plain": {
+    "mysql": {
+      "sql": [
+        "DROP TABLE IF EXISTS `users`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"users\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "DROP TABLE IF EXISTS \"users\""
+      ]
+    }
+  },
+  "drop_view/backslash": {
+    "mysql": {
+      "sql": [
+        "DROP VIEW IF EXISTS `a\\'b`"
+      ]
+    },
+    "postgres": {
+      "sql": []
+    },
+    "sqlite": {
+      "sql": [
+        "DROP VIEW IF EXISTS \"a\\'b\""
+      ]
+    }
+  },
+  "drop_view/dot": {
+    "mysql": {
+      "sql": [
+        "DROP VIEW IF EXISTS `app.users`"
+      ]
+    },
+    "postgres": {
+      "sql": []
+    },
+    "sqlite": {
+      "sql": [
+        "DROP VIEW IF EXISTS \"app.users\""
+      ]
+    }
+  },
+  "drop_view/odd": {
+    "mysql": {
+      "sql": [
+        "DROP VIEW IF EXISTS `odd\"tab``le's`"
+      ]
+    },
+    "postgres": {
+      "sql": []
+    },
+    "sqlite": {
+      "sql": [
+        "DROP VIEW IF EXISTS \"odd\"\"tab`le's\""
+      ]
+    }
+  },
+  "drop_view/plain": {
+    "mysql": {
+      "sql": [
+        "DROP VIEW IF EXISTS `users`"
+      ]
+    },
+    "postgres": {
+      "sql": []
+    },
+    "sqlite": {
+      "sql": [
+        "DROP VIEW IF EXISTS \"users\""
+      ]
+    }
+  },
+  "has_column/backslash": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'a\\\\''b' AND column_name = 'a\\\\''b'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'a\\''b' AND column_name = 'a\\''b'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM pragma_table_info('a\\''b') WHERE name='a\\''b'"
+      ]
+    }
+  },
+  "has_column/dot": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'app.users' AND column_name = 'app.users'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'app.users' AND column_name = 'app.users'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM pragma_table_info('app.users') WHERE name='app.users'"
+      ]
+    }
+  },
+  "has_column/odd": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'odd\"tab`le''s' AND column_name = 'odd\"tab`le''s'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'odd\"tab`le''s' AND column_name = 'odd\"tab`le''s'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM pragma_table_info('odd\"tab`le''s') WHERE name='odd\"tab`le''s'"
+      ]
+    }
+  },
+  "has_column/plain": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'users'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'users'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM pragma_table_info('users') WHERE name='users'"
+      ]
+    }
+  },
+  "has_table/backslash": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'a\\\\''b'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'a\\''b'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='a\\''b'"
+      ]
+    }
+  },
+  "has_table/dot": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'app.users'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'app.users'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='app.users'"
+      ]
+    }
+  },
+  "has_table/odd": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'odd\"tab`le''s'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'odd\"tab`le''s'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='odd\"tab`le''s'"
+      ]
+    }
+  },
+  "has_table/plain": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'users'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'users'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='users'"
+      ]
+    }
+  },
+  "has_table_in/backslash": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'a\\\\''b' AND table_name = 'migrations'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'a\\''b' AND table_name = 'migrations'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM \"a\\'b\".sqlite_master WHERE type='table' AND name='migrations'"
+      ]
+    }
+  },
+  "has_table_in/dot": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'app.users' AND table_name = 'migrations'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'app.users' AND table_name = 'migrations'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM \"app.users\".sqlite_master WHERE type='table' AND name='migrations'"
+      ]
+    }
+  },
+  "has_table_in/odd": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'odd\"tab`le''s' AND table_name = 'migrations'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'odd\"tab`le''s' AND table_name = 'migrations'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM \"odd\"\"tab`le's\".sqlite_master WHERE type='table' AND name='migrations'"
+      ]
+    }
+  },
+  "has_table_in/plain": {
+    "mysql": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'users' AND table_name = 'migrations'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'users' AND table_name = 'migrations'"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT COUNT(*) FROM \"users\".sqlite_master WHERE type='table' AND name='migrations'"
+      ]
+    }
+  },
+  "list_tables": {
+    "mysql": {
+      "sql": [
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT tablename FROM pg_tables WHERE schemaname = current_schema()"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'"
+      ]
+    }
+  },
+  "list_views": {
+    "mysql": {
+      "sql": [
+        "SELECT table_name FROM information_schema.views WHERE table_schema = DATABASE()"
+      ]
+    },
+    "postgres": {
+      "sql": []
+    },
+    "sqlite": {
+      "sql": [
+        "SELECT name FROM sqlite_master WHERE type='view'"
+      ]
+    }
+  },
+  "placeholder/1": {
+    "mysql": {
+      "sql": [
+        "?"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "$1"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "?"
+      ]
+    }
+  },
+  "placeholder/12": {
+    "mysql": {
+      "sql": [
+        "?"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "$12"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "?"
+      ]
+    }
+  },
+  "quote_identifier/backslash": {
+    "mysql": {
+      "sql": [
+        "`a\\'b`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "\"a\\'b\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "\"a\\'b\""
+      ]
+    }
+  },
+  "quote_identifier/dot": {
+    "mysql": {
+      "sql": [
+        "`app.users`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "\"app.users\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "\"app.users\""
+      ]
+    }
+  },
+  "quote_identifier/odd": {
+    "mysql": {
+      "sql": [
+        "`odd\"tab``le's`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "\"odd\"\"tab`le's\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "\"odd\"\"tab`le's\""
+      ]
+    }
+  },
+  "quote_identifier/plain": {
+    "mysql": {
+      "sql": [
+        "`users`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "\"users\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "\"users\""
+      ]
+    }
+  },
+  "rename/backslash": {
+    "mysql": {
+      "sql": [
+        "RENAME TABLE `a\\'b` TO `a\\'b2`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "ALTER TABLE \"a\\'b\" RENAME TO \"a\\'b2\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "ALTER TABLE \"a\\'b\" RENAME TO \"a\\'b2\""
+      ]
+    }
+  },
+  "rename/dot": {
+    "mysql": {
+      "sql": [
+        "RENAME TABLE `app.users` TO `app.users2`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "ALTER TABLE \"app.users\" RENAME TO \"app.users2\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "ALTER TABLE \"app.users\" RENAME TO \"app.users2\""
+      ]
+    }
+  },
+  "rename/odd": {
+    "mysql": {
+      "sql": [
+        "RENAME TABLE `odd\"tab``le's` TO `odd\"tab``le's2`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "ALTER TABLE \"odd\"\"tab`le's\" RENAME TO \"odd\"\"tab`le's2\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "ALTER TABLE \"odd\"\"tab`le's\" RENAME TO \"odd\"\"tab`le's2\""
+      ]
+    }
+  },
+  "rename/plain": {
+    "mysql": {
+      "sql": [
+        "RENAME TABLE `users` TO `users2`"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "ALTER TABLE \"users\" RENAME TO \"users2\""
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "ALTER TABLE \"users\" RENAME TO \"users2\""
+      ]
+    }
+  },
+  "tracking_table/backslash": {
+    "mysql": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS `a\\'b` (\n\t\tid         INT AUTO_INCREMENT PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"a\\'b\" (\n\t\tid         SERIAL PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"a\\'b\" (\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    }
+  },
+  "tracking_table/dot": {
+    "mysql": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS `app`.`users` (\n\t\tid         INT AUTO_INCREMENT PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"app\".\"users\" (\n\t\tid         SERIAL PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"app\".\"users\" (\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    }
+  },
+  "tracking_table/empty_parts": {
+    "mysql": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS `app`.`migrations` (\n\t\tid         INT AUTO_INCREMENT PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"app\".\"migrations\" (\n\t\tid         SERIAL PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"app\".\"migrations\" (\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    }
+  },
+  "tracking_table/odd": {
+    "mysql": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS `odd\"tab``le's` (\n\t\tid         INT AUTO_INCREMENT PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"odd\"\"tab`le's\" (\n\t\tid         SERIAL PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"odd\"\"tab`le's\" (\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    }
+  },
+  "tracking_table/only_dots": {
+    "mysql": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS `..` (\n\t\tid         INT AUTO_INCREMENT PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"..\" (\n\t\tid         SERIAL PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"..\" (\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    }
+  },
+  "tracking_table/plain": {
+    "mysql": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS `users` (\n\t\tid         INT AUTO_INCREMENT PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"users\" (\n\t\tid         SERIAL PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"users\" (\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    }
+  },
+  "tracking_table/three_parts": {
+    "mysql": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS `db`.`app`.`migrations` (\n\t\tid         INT AUTO_INCREMENT PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"db\".\"app\".\"migrations\" (\n\t\tid         SERIAL PRIMARY KEY,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    },
+    "sqlite": {
+      "sql": [
+        "CREATE TABLE IF NOT EXISTS \"db\".\"app\".\"migrations\" (\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tmigration  VARCHAR(255) NOT NULL UNIQUE,\n\t\tbatch      INTEGER NOT NULL,\n\t\tcreated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n\t)"
+      ]
+    }
+  },
+  "try_lock": {
+    "mysql": {
+      "sql": [
+        "SELECT GET_LOCK(IF(CHAR_LENGTH(l.name) > 64, MD5(l.name), l.name), 0) FROM (SELECT CONCAT(DATABASE(), ':', ?) AS name) AS l"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT pg_try_advisory_lock(hashtext($1))"
+      ]
+    },
+    "sqlite": {
+      "sql": []
+    }
+  },
+  "unlock": {
+    "mysql": {
+      "sql": [
+        "SELECT RELEASE_LOCK(IF(CHAR_LENGTH(l.name) > 64, MD5(l.name), l.name)) FROM (SELECT CONCAT(DATABASE(), ':', ?) AS name) AS l"
+      ]
+    },
+    "postgres": {
+      "sql": [
+        "SELECT pg_advisory_unlock(hashtext($1))"
+      ]
+    },
+    "sqlite": {
+      "sql": []
+    }
+  }
+}

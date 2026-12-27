@@ -1,0 +1,31 @@
+# The databases for the tests: `docker compose up --detach --wait`. They keep
+# their data in memory, so nothing is left after `docker compose down`.
+name: rustpackx-migration
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: test
+    ports:
+      - "127.0.0.1:5434:5432"
+    tmpfs: /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mysql:
+    image: mysql:8.4
+    command: ["--performance-schema=OFF", "--skip-log-bin"]
+    environment:
+      MYSQL_ROOT_PASSWORD: test
+    ports:
+      - "127.0.0.1:3308:3306"
+    tmpfs: /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ptest --silent"]
+      interval: 2s
+      timeout: 5s
+      retries: 60

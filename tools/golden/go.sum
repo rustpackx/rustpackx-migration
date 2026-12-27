@@ -1,0 +1,6 @@
+github.com/DATA-DOG/go-sqlmock v1.5.2 h1:OcvFkGmslmlZibjAjaHm3L//6LiuBgolP7OputlJIzU=
+github.com/DATA-DOG/go-sqlmock v1.5.2/go.mod h1:88MAG/4G7SMwSE3CeA0ZKzrT5CiOU3OJ+JlNzwDqpNU=
+github.com/gopackx/go-migration v1.5.0 h1:fLRWHqUkT34K2OtxAHS2kw0Ha3tUTyD8RIF9Gdb+pUk=
+github.com/gopackx/go-migration v1.5.0/go.mod h1:5ejm2ttUnL9US8My03Vhh5YbtRTVrTl+1B4CqUB+zV8=
+pgregory.net/rapid v1.2.0 h1:keKAYRcjm+e1F0oAuU5F5+YPAWcyxNNRK2wud503Gnk=
+pgregory.net/rapid v1.2.0/go.mod h1:PY5XlDGj0+V1FCq0o192FdRhpKHGTRIWBgqjDBTrq04=

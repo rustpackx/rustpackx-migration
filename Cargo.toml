@@ -1,0 +1,89 @@
+[package]
+name = "rustpackx-migration"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+description = "Database migrations written in Rust, for PostgreSQL, MySQL and SQLite with SQLx"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/rustpackx/rustpackx-migration"
+keywords = ["migration", "schema", "database", "sqlx", "sql"]
+categories = ["database"]
+# A list of what to publish, and not of what to leave out: with `exclude`, Cargo also publishes
+# the files that Git ignores, such as PLAN.md.
+include = ["/src", "/examples", "/tests", "/CHANGELOG.md", "/LICENSE", "/PARITY.md", "/README.md"]
+
+[features]
+postgres = ["sqlx/postgres"]
+mysql = ["sqlx/mysql"]
+sqlite = ["sqlx/sqlite"]
+# Date and time values as the default of a column.
+time = ["dep:time"]
+
+[dependencies]
+futures-timer = "3.0"
+sqlx = { version = "0.9", default-features = false }
+thiserror = "2.0"
+time = { version = "0.3", optional = true }
+tracing = { version = "0.1", default-features = false }
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+serde_json = "1.0"
+# MySQL 8.4 only accepts a password over an encrypted connection.
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring"] }
+time = { version = "0.3", features = ["macros"] }
+tokio = { version = "1.55", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tracing = { version = "0.1", features = ["std"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+
+[[example]]
+name = "axum"
+required-features = ["sqlite"]
+
+[[test]]
+name = "db"
+required-features = ["mysql", "postgres", "sqlite"]
+
+[[test]]
+name = "dry_run"
+required-features = ["mysql", "postgres", "sqlite"]
+
+[[test]]
+name = "golden_on_databases"
+required-features = ["mysql", "postgres", "sqlite", "time"]
+
+[[test]]
+name = "interop"
+required-features = ["mysql", "postgres", "sqlite"]
+
+[[test]]
+name = "lock"
+required-features = ["mysql", "postgres", "sqlite"]
+
+[[test]]
+name = "migrations_macro"
+required-features = ["sqlite"]
+
+[[test]]
+name = "migrator"
+required-features = ["mysql", "postgres", "sqlite"]
+
+[[test]]
+name = "schema"
+required-features = ["mysql", "postgres", "sqlite", "time"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "deny"
+
+[profile.dev.package."*"]
+debug = false

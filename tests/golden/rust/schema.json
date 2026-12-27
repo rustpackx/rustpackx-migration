@@ -1,0 +1,58 @@
+{
+  "create/foreign/without_on": {
+    "mysql": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "postgres": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "sqlite": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    }
+  },
+  "create/foreign/without_references": {
+    "mysql": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "postgres": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "sqlite": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    }
+  },
+  "alter/foreign/without_on": {
+    "mysql": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "postgres": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "sqlite": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    }
+  },
+  "alter/foreign/without_references": {
+    "mysql": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "postgres": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    },
+    "sqlite": {
+      "sql": [],
+      "error": "foreign key on column \"other_id\": the referenced column and table are required, as in foreign(\"other_id\").references(\"id\").on(\"users\")"
+    }
+  }
+}
